@@ -1,5 +1,6 @@
 package Account;
 import Person.*;
+import Shop.Financing;
 import Shop.ShopItem;
 import Utils.*;
 import Person.User;
@@ -46,8 +47,8 @@ public class CreditAccount extends BankAccount {
      * cuentas de credito
      * @param debtor booleano que identifica a un usuario deudor
      */
-    public static void debtorUser(boolean debtor){
-        debtor = debtor;
+    public void debtorUser(boolean debtor){
+        this.debtor = debtor;
     }
 
     /**
@@ -302,6 +303,9 @@ public class CreditAccount extends BankAccount {
     @Override
     /**
      * Metodo qeu gestiona el pago con tarjeta
+     * @param amount cantidad que el usuario por el producto
+     * @param shopItem producto que adquiere el usuario
+     * @param card tarjeta que el usuario utiliza para pagar
      */
     public void cardPayment(double amount, ShopItem shopItem, Card card){
 
@@ -313,7 +317,6 @@ public class CreditAccount extends BankAccount {
         //si la tarjeta esta caducada cancelamos la operacion
         if(!card.getActive()){
             System.out.println("Selected Card has expired");
-            return;
         }
 
         System.out.println("Please input the CVV of your card");
@@ -322,7 +325,6 @@ public class CreditAccount extends BankAccount {
         //Preguntamos por el cvv de la tarjeta, de no ser correcto cancelamos la operación
         if(!cvv.equals(card.getCVV())){
             System.out.println("Invalid CVV");
-            return;
         }
 
         //si no es deudor podrá usar su credito
@@ -336,7 +338,6 @@ public class CreditAccount extends BankAccount {
                     double remaining = amount - this.balance;
                     this.balance = 0;
                     this.availableCredit -= remaining;
-                    System.out.println("Bought " + shopItem.getName() + " for: "+ amount);
                 }
             }
         }
@@ -349,7 +350,48 @@ public class CreditAccount extends BankAccount {
                 this.balance -= amount;
             }
         }
+        System.out.println("Bought " + shopItem.getName() + " for: "+ amount);
         this.getHistory().add(new BankAccountHistory(previousBalance, "Shop payment", -amount, this.balance, transactionDate, this.availableCredit));
+    }
+
+    /**
+     * Clase que cobra los articulos financiados
+     * @param amount cantidad que el usuario paga de cuota
+     * @param financing objeto financing que se esta cobrando
+     * @return boolean si la operación ha sido un exito o no
+     */
+    public boolean financingPayment(double amount, Financing financing){
+
+        double totalAvailable = this.balance + this.availableCredit;
+        String transactionDate = dateFormat.format(new Date());
+        double previousBalance = this.balance;
+
+        //si no es deudor la operación se realizara nomalmente
+        if(!debtor) {
+            if (amount > totalAvailable) {
+                return false;
+            }
+            else {
+                if (amount <= this.balance) {
+                    this.balance -= amount;
+                } else {
+                    double remaining = amount - this.balance;
+                    this.balance = 0;
+                    this.availableCredit -= remaining;
+                }
+            }
+        }
+        //de ser deudor limitamos la operación al balance disponible
+        else{
+            if(amount > this.balance){
+                return false;
+            }
+            else{
+                this.balance -= amount;
+            }
+        }
+        this.getHistory().add(new BankAccountHistory(previousBalance, "Financing payment of: " + financing.getItem(), -amount, this.balance, transactionDate, this.availableCredit));
+        return true;
     }
 
 

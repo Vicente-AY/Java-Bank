@@ -1,6 +1,6 @@
 package Account;
 import Person.Person;
-import Person.User;
+import Shop.Financing;
 import Shop.ShopItem;
 
 import java.util.ArrayList;
@@ -13,6 +13,7 @@ interface Accounting
     void rechargeSIM(double amount);
     void shopPayment(double amount, ShopItem item);
     void cardPayment(double amount, ShopItem item, Card card);
+    boolean financingPayment(double ammount, Financing financing);
 }
 /**
  * Interfaz con métodos

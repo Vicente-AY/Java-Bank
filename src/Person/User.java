@@ -1,5 +1,6 @@
 package Person;
 import Account.BankAccount;
+import Shop.Financing;
 import Utils.Data;
 import java.time.Year;
 import java.util.ArrayList;
@@ -19,6 +20,7 @@ public class User extends Person {
     public ArrayList<BankAccount> bankAccounts = new ArrayList<>();
     boolean debtor = false;
     boolean bloquedAccounts = false;
+    private ArrayList<Financing> financingList = new ArrayList<>();
 
 
     /**
@@ -204,5 +206,12 @@ public class User extends Person {
     }
     public boolean getBloquedAccounts(){
         return bloquedAccounts;
+    }
+
+    public ArrayList<Financing> getFinancingList() {
+        if(this.financingList == null){
+            this.financingList = new ArrayList<>();
+        }
+        return financingList;
     }
 }

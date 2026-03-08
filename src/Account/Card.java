@@ -124,6 +124,17 @@ public class Card implements Serializable {
         return String.format("%03d", rand.nextInt(1000));
     }
 
+    /**
+     * Metodo que envia a la cuenta bancaria asociada a la tarjeta para realizar un pago con la misma
+     * @param amount Cantidad a pagar
+     * @param item Objeto que el usuario ha decidido adquierir
+     * @param card tarjeta que el usuario utiliza para comprar
+     */
+    public void cardPayment(double amount, ShopItem item, Card card){
+
+        this.associatedAccount.cardPayment(amount, item, card);
+    }
+
     //Getters y Setters
 
     public String getCardNumber(){
@@ -136,16 +147,6 @@ public class Card implements Serializable {
         return cardHolder;
     }
 
-    /**
-     * Metodo que envia a la cuenta bancaria asociada a la tarjeta para realizar un pago con la misma
-     * @param amount Cantidad a pagar
-     * @param item Objeto que el usuario ha decidido adquierir
-     */
-    public void cardPayment(double amount, ShopItem item, Card card){
-
-        this.associatedAccount.cardPayment(amount, item, card);
-    }
-
     public String getExpirationDate(){
         return expirationDate;
     }
@@ -156,5 +157,9 @@ public class Card implements Serializable {
 
     public boolean getActive(){
         return this.active;
+    }
+
+    public BankAccount getAssociatedAccount(){
+        return associatedAccount;
     }
 }

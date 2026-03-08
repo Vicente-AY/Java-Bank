@@ -7,6 +7,7 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 
 import Account.*;
+import Shop.Financing;
 import Utils.*;
 
 /**
@@ -25,6 +26,7 @@ public class AccessScreen {
     ManagerMenu menuManager = new ManagerMenu();
     CheckDebt checkUsersDebt = new CheckDebt();
     HashMap<String, String> debtors = new HashMap<String, String>();
+    ArrayList<Financing> financingList = new ArrayList<Financing>();
 
     /**
      * Inicia la interfaz de usuario principal.
@@ -40,6 +42,9 @@ public class AccessScreen {
 
         //cargamos el ultimo dia que ejecutamos la deuda
         String lastExecution = dataAccess.chargeLastExecutionDay();
+
+        //Cobramos las financiaciones de los usuarios
+        Financing.collectFinancing(personsArray);
 
         String regex = "[:/\\s]";
 

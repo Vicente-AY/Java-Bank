@@ -1,5 +1,6 @@
 package Account;
 import Person.*;
+import Shop.Financing;
 import Shop.ShopItem;
 
 import java.text.SimpleDateFormat;
@@ -195,6 +196,9 @@ public class DebitAccount extends BankAccount {
     @Override
     /**
      * Metodo qeu gestiona el pago con tarjeta
+     * @param amount cantidad que el usuario paga por el producto
+     * @param shopitem producto que el usuario compra
+     * @param card tarjeta que el usuario usa para la transacción
      */
     public void cardPayment(double amount, ShopItem shopItem, Card card){
 
@@ -203,7 +207,6 @@ public class DebitAccount extends BankAccount {
         //si la tarjeta esta caducada cancelamos la operacion
         if(!card.getActive()){
             System.out.println("Selected Card has expired");
-            return;
         }
 
         System.out.println("Please input the CVV of your card");
@@ -212,7 +215,6 @@ public class DebitAccount extends BankAccount {
         //Preguntamos por el cvv de la tarjeta, de no ser correcto cancelamos la operación
         if(!cvv.equals(card.getCVV())){
             System.out.println("Invalid CVV");
-            return;
         }
 
         if (this.balance <= 0 || this.balance - amount < 0){
@@ -226,10 +228,27 @@ public class DebitAccount extends BankAccount {
         }
     }
 
+    @Override
+    public boolean financingPayment(double amount, Financing financing) {
+
+        if (this.balance <= 0 || this.balance - amount < 0){
+            System.out.println("Insufficient funds");
+            return false;
+        }
+        else{
+            String transactionDate = dateFormat.format(new Date());
+            double previousBalance =  this.getBalance();
+            this.balance -= amount;
+            this.getHistory().add(new BankAccountHistory(previousBalance, "Financing payment of: " + financing.getItem(), -amount, this.balance, transactionDate, 0));
+            return true;
+        }
+
+    }
+
     /**
      * Proceso de creación de una nueva cuenta de débito.
      * Calcula los parámetros bancarios y persiste la información en el sistema.
-     * @return La nueva cuenta de débito creada y vinculada.
+     * @param persons array con todos los usuarios del sistema
      */
     public static void createDebitAccount(ArrayList<Person> persons) {
 

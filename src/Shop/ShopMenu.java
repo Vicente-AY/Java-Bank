@@ -1,4 +1,5 @@
 package Shop;
+import Person.Person;
 import Person.User;
 import Utils.Data;
 import java.util.ArrayList;
@@ -13,14 +14,17 @@ public class ShopMenu {
     Data dataAccess = new Data();
     Buy buyMenu = new Buy();
     Scanner sc = new Scanner(System.in);
+    ArrayList<Financing> financingList = new ArrayList<>();
 
 
     /**
      * Menú de la clase que permite seleccioner las diferentes secciones de la tienda
      * @param currentUser Usuario actual usando la tienda
+     * @param persons lista con todos los usuarios del sistema
      */
-    public void shopMenu(User currentUser) {
+    public void shopMenu(User currentUser, ArrayList<Person> persons) {
         ArrayList<ShopItem> shopItems = dataAccess.chargeItems();
+
         int option = 0;
         while(true) {
             try {
@@ -32,19 +36,19 @@ public class ShopMenu {
                 sc.nextLine();
                 switch (option) {
                     case 1:
-                        electronicsShop(currentUser, shopItems);
+                        electronicsShop(currentUser, shopItems, persons);
                         break;
                     case 2:
-                        homeShop(currentUser, shopItems);
+                        homeShop(currentUser, shopItems, persons);
                         break;
                     case 3:
-                        mobilityShop(currentUser, shopItems);
+                        mobilityShop(currentUser, shopItems, persons);
                         break;
                     case 4:
-                        fitnessShop(currentUser, shopItems);
+                        fitnessShop(currentUser, shopItems, persons);
                         break;
                     case 5:
-                        outletShop(currentUser, shopItems);
+                        outletShop(currentUser, shopItems, persons);
                         break;
                     case 6:
                         System.out.println("Goodbye!");
@@ -64,8 +68,9 @@ public class ShopMenu {
      * Apartado de electronica de la tienda
      * @param currentUser Usuario actual usando la tienda
      * @param shopItems Lista de todos los objetos de la tienda
+     * @param persons lista con todos los usuarios del sistema
      */
-    public void electronicsShop(User currentUser, ArrayList<ShopItem> shopItems) {
+    public void electronicsShop(User currentUser, ArrayList<ShopItem> shopItems, ArrayList<Person> persons) {
 
         ShopItem selectedItem = null;
         ArrayList<ShopItem> electronicItems = new ArrayList<ShopItem>();
@@ -90,15 +95,16 @@ public class ShopMenu {
 
         selectedItem = electronicItems.get(option - 1);
 
-        buyMenu.menu(currentUser, selectedItem);
+        buyMenu.menu(currentUser, selectedItem, persons);
     }
 
     /**
      * Apartado de Hogar de la tienda
      * @param currentUser Usuario actual usando la tienda
      * @param shopItems Lista de todos los objetos de la tienda
+     * @param persons lista con todos los usuarios del sistema
      */
-    public void homeShop(User currentUser, ArrayList<ShopItem> shopItems) {
+    public void homeShop(User currentUser, ArrayList<ShopItem> shopItems,ArrayList<Person> persons) {
 
         ShopItem selectedItem = null;
         ArrayList<ShopItem> homeItems = new ArrayList<ShopItem>();
@@ -123,15 +129,16 @@ public class ShopMenu {
 
         selectedItem = homeItems.get(option - 1);
 
-        buyMenu.menu(currentUser, selectedItem);
+        buyMenu.menu(currentUser, selectedItem, persons);
     }
 
     /**
      * Apartado de movilidad de la tienda
      * @param currentUser Usuario actual usando la tienda
      * @param shopItems Lista de todos los objetos de la tienda
+     * @param persons lista con todos los usuarios del sistema
      */
-    public void mobilityShop(User currentUser, ArrayList<ShopItem> shopItems) {
+    public void mobilityShop(User currentUser, ArrayList<ShopItem> shopItems, ArrayList<Person> persons) {
 
         ShopItem selectedItem = null;
         ArrayList<ShopItem> mobilityItems = new ArrayList<ShopItem>();
@@ -156,15 +163,16 @@ public class ShopMenu {
 
         selectedItem = mobilityItems.get(option - 1);
 
-        buyMenu.menu(currentUser, selectedItem);
+        buyMenu.menu(currentUser, selectedItem, persons);
     }
 
     /**
      * Apartado de fitness de la tienda
      * @param currentUser Usuario actual usando la tienda
      * @param shopItems Lista de todos los objetos de la tienda
+     * @param persons lista con todos los usuarios del sistema
      */
-    public void fitnessShop(User currentUser, ArrayList<ShopItem> shopItems) {
+    public void fitnessShop(User currentUser, ArrayList<ShopItem> shopItems, ArrayList<Person> persons) {
 
         ShopItem selectedItem = null;
         ArrayList<ShopItem> fitnessItems = new ArrayList<ShopItem>();
@@ -189,15 +197,16 @@ public class ShopMenu {
 
         selectedItem = fitnessItems.get(option - 1);
 
-        buyMenu.menu(currentUser, selectedItem);
+        buyMenu.menu(currentUser, selectedItem, persons);
     }
 
     /**
      * Apartado de outlet de la tienda
      * @param currentUser Usuario actual usando la tienda
      * @param shopItems Lista de todos los objetos de la tienda
+     * @param persons lista con todos los usuarios del sistema
      */
-    public void outletShop(User currentUser, ArrayList<ShopItem> shopItems) {
+    public void outletShop(User currentUser, ArrayList<ShopItem> shopItems, ArrayList<Person> persons) {
 
         ShopItem selectedItem = null;
         ArrayList<ShopItem> outletItems = new ArrayList<ShopItem>();
@@ -222,6 +231,6 @@ public class ShopMenu {
 
         selectedItem = outletItems.get(option - 1);
 
-        buyMenu.menu(currentUser, selectedItem);
+        buyMenu.menu(currentUser, selectedItem, persons);
     }
 }

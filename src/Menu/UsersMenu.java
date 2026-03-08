@@ -1,6 +1,7 @@
 package Menu;
 import Person.*;
 import Account.*;
+import Shop.Financing;
 import Shop.ShopMenu;
 
 import java.util.ArrayList;
@@ -25,15 +26,13 @@ public class UsersMenu {
      */
     public void menuAccess(Person currentUser, ArrayList<Person> persons){
 
-        //Cargamos en la clase de cuentas de credito si el usuario es deudor
-        CreditAccount.debtorUser(((User) currentUser).getDebtor());
-
         selectedBankAccount = null;
         //Imprimimos el menú, si tiene cuenta seleccionada la mostramos por consola también
         int option = 0;
         while (true) {
             try {
                 System.out.println("\nWelcome " + currentUser.name);
+                //si el usuario tiene cuenta seleccionada se la mostramos antes del menú
                 if (selectedBankAccount != null) {
                     System.out.println("Selected account: " + selectedBankAccount.accNumber + " | Balance: " + selectedBankAccount.getBalance());
                     if (selectedBankAccount instanceof DebitAccount) {
@@ -43,25 +42,33 @@ public class UsersMenu {
                         System.out.println("Available Credit: " + ca.getAvailableCredit() + "/" + ca.getCreditLimit());
                     }
                 }
+                //mostramos todas las opciones del menú
                 System.out.println("1. Select a BankAccount | 2. Make a deposit | 3. Withdraw");
                 System.out.println("4. Transfer Money | 5. Recharge SIM card | 6. See Bank Account History");
-                System.out.println("7. Java Shop | 8. Simulate Debt | 9. Log Out");
+                System.out.println("7. Java Shop | 8. Simulate Debt | 9. Show Financing |10. Log Out");
 
                 option = sc.nextInt();
                 sc.nextLine();
                 switch (option) {
                     case 1:
                         selectedBankAccount = selectAccount((User) currentUser);
+                        //si el usuario selecciona una cuenta de credito, le pasamos a esta la variable deudor
+                        if(selectedBankAccount instanceof CreditAccount){
+                            ((CreditAccount) selectedBankAccount).debtorUser(((User) currentUser).getDebtor());
+                        }
                         break;
                     case 2, 3, 5:
+                        //si el usuario no tiene cuenta seleccionada le pediomos que la selelciona antes
                         if (selectedBankAccount == null) {
                             System.out.println("Please select and account first");
                             break;
                         }
+                        //si el usuario tiene las cuentas bloqueadas le impedimos usar sus cuentas para retirar o pagar
                         if(((User) currentUser).getBloquedAccounts()){
                             System.out.println("Your accounts are  BLOQUED. Contact an Employee");
                             break;
                         }
+                        //le pedimos el monto de la transacción
                         System.out.println("Enter the amount you want to perform the operation");
                         amount = sc.nextDouble();
                         sc.nextLine();
@@ -76,10 +83,12 @@ public class UsersMenu {
                         }
                         break;
                     case 4:
+                        //si el usuario tiene las cuentas bloqueadas le impedimos entrar
                         if(((User) currentUser).getBloquedAccounts()){
                             System.out.println("Your accounts are BLOQUED. Contact an Employee");
                             break;
                         }
+                        //si no tiene cuenta seleccionada le pedimos que seleccione una
                         if (selectedBankAccount == null) {
                             System.out.println("Please select and account first");
                             break;
@@ -87,20 +96,27 @@ public class UsersMenu {
                         selectedBankAccount.transfer(persons);
                         break;
                     case 6:
+                        //Si no tiene cuenta seleccionada le pedimos que seleccione una
                         if (selectedBankAccount == null) {
                             System.out.println("Please select and account first");
                             break;
                         }
                         bankAccountHistory(selectedBankAccount);
                         break;
+                    //esta opcion permite entrar en la tienda
                     case 7:
                         ShopMenu shopMenu = new ShopMenu();
-                        shopMenu.shopMenu((User) currentUser);
+                        shopMenu.shopMenu((User) currentUser, persons);
                         break;
+                    //esta opcion permite simular las deudas de las cuenta de credito del usuario
                     case 8:
                         simulation((User) currentUser);
                         break;
+                    //esta opcion muestra todas las compras financiadas por parte del usuario
                     case 9:
+                        Financing.showFinancing((User) currentUser);
+                        break;
+                    case 10:
                         return;
                     default:
                         System.out.println("Invalid option");
@@ -114,6 +130,7 @@ public class UsersMenu {
             }
             catch (NullPointerException e) {
                 System.err.println("System Error");
+                e.printStackTrace();
             }
             catch (Exception e) {
                 System.err.println("Unexpected Error");
@@ -179,6 +196,7 @@ public class UsersMenu {
             System.out.println("This account does not have any history yet");
         }
         else {
+            //marcamos el formato para la impresión de cada parte del historial
             System.out.println("- - - Bank Account History - - -");
             String headerFormat = "%-20s | %16s | %-30s | %12s | %12s | %-20s%n";
             String rowFormat = "%-20s | %16.2f | %-30s | %12.2f | %12.2f | %-20s%n";
